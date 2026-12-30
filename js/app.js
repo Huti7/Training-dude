@@ -419,7 +419,7 @@
     </div>`;
     const groups = parts.map(p => {
       const list = LIB.filter(e => e.muscle === p), n = list.filter(e => sel.some(x => x.id === e.id)).length;
-      return `<div class="picker-group"><h3>${tag(p)} <small>${n} picked · ${list.length - n} alternatives</small></h3>
+      return `<div class="picker-group"><h3 style="--c:${PC[p]}">${esc(p)} <small><b>${n} picked</b>${list.length - n} alternatives</small></h3>
         <div class="tiles">${list.map(e => {
           const idx = sel.findIndex(x => x.id === e.id);
           return `<button class="tile ${idx > -1 ? "on" : ""}" data-act="pick" data-id="${e.id}" aria-pressed="${idx > -1}">
@@ -598,7 +598,7 @@
     <main class="wrap">${body}
       <footer>Training Dude · Photos: Free Exercise DB (public domain) · Your data stays on this device</footer>
     </main>
-    <nav class="bottomnav">${nav.map(([k, ic, t]) => `<a href="#${k}" class="${pg === k ? "on" : ""}">${I(ic)}${t}</a>`).join("")}<a href="#" data-act="menu">${I("menu")}Menu</a></nav>`;
+    <nav class="bottomnav">${nav.map(([k, ic, t]) => `<a href="#${k}" class="${pg === k ? "on" : ""}">${I(ic)}${t}</a>`).join("")}</nav>`;
     document.body.classList.add("has-bottomnav");
     Anim.mountAll(app);
   }
@@ -727,15 +727,13 @@
       render();
     };
   }
-  function openMenu(anchor) {
+  function openMenu() {
     document.querySelectorAll(".menu").forEach(m => m.remove());
     const m = document.createElement("div"); m.className = "menu";
     m.innerHTML = `<div class="who"><b>${TEST_MODE ? "Test mode" : esc(U.name)}</b><small>${TEST_MODE ? "No account needed while testing" : esc(U.email)}</small></div>
       <button data-m="profile">${I("user")} Edit body & goal</button><button data-m="plan">${I("calendar")} Edit plan</button>
       ${TEST_MODE ? `<button data-m="reset" class="danger">${I("reset")} Reset & start over</button>` : `<button data-m="logout">${I("reset")} Log out</button><button data-m="delete" class="danger">${I("trash")} Delete account</button>`}`;
-    if (window.innerWidth <= 720 && anchor && anchor.closest(".bottomnav")) { m.style.position = "fixed"; m.style.top = "auto"; m.style.bottom = "90px"; m.style.right = "16px"; }
     document.body.appendChild(m);
-    if (m.style.position !== "fixed") { m.style.position = "fixed"; m.style.top = "64px"; }
     setTimeout(() => document.addEventListener("click", function close(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", close); } }), 0);
     m.onclick = async e => {
       const b = e.target.closest("[data-m]"); if (!b) return; m.remove();
@@ -870,7 +868,7 @@
         S.step++; d.step = S.step; if (S.step === 4) S.wizDay = d.days[0]; saveUser(); render(); scrollTo(0, 0); break;
       }
       case "wiz-cancel": if (await confirmBox("Discard changes?", "Your current plan stays as it was.", "Discard")) { U.draft = null; saveUser(); go("home"); } break;
-      case "menu": e.preventDefault(); e.stopPropagation(); openMenu(t); break;
+      case "menu": e.preventDefault(); e.stopPropagation(); openMenu(); break;
       case "edit-profile": editProfile(); break;
       case "ptype": {
         d.ptype = t.dataset.val;

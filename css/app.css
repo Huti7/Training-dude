@@ -22,10 +22,13 @@
   --radius:4px; --radius-sm:2px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --safe-b:env(safe-area-inset-bottom,0px);
+  /* iOS 26+ blurs about 40px below the status bar in Home Screen apps, so the bar's content starts under that */
+  --safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),36px));
+  --head:calc(var(--safe-t) + 57px);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 20px)}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
 input,select{font-size:16px}
@@ -44,8 +47,8 @@ h1,h2,h3,h4{margin:0;line-height:1;font-family:var(--display);font-weight:800;fo
 
 /* layout */
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(10,11,13,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.topbar{position:sticky;top:0;z-index:30;padding-top:var(--safe-t);background:#0b1210;border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;height:56px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
 .brand .mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:17px;font-style:italic;letter-spacing:-.02em}
 .brand small{display:block;font-family:var(--body);font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.18em;margin-top:3px}
@@ -182,9 +185,11 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .daytab.on{border-color:var(--accent)}
 .daytab.on .n{background:var(--accent);color:var(--accent-ink)}
 .daytab.bad .n{background:var(--danger);color:#200}
-.picker-group{margin-bottom:26px}
-.picker-group h3{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:12px;flex-wrap:wrap}
-.picker-group h3 small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}
+.picker-group{margin-bottom:44px}
+/* stays under the top bar while its exercises scroll, so it is always clear which muscle they are for */
+.picker-group h3{position:sticky;top:calc(var(--head) - 1px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px 14px;padding:14px 16px 12px;font-size:38px;color:var(--text);background:#0b1210;border-top:4px solid var(--c,var(--accent));border-bottom:1px solid var(--line2)}
+.picker-group h3 small{flex:none;font-family:var(--body);font-style:normal;font-size:13px;line-height:1.35;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none;text-align:right}
+.picker-group h3 small b{display:block;color:var(--c,var(--accent));font-size:15px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 @media(max-width:520px){.tiles{grid-template-columns:1fr 1fr;gap:8px}}
 .tile{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;padding:0;transition:border-color .15s,transform .15s}
@@ -351,7 +356,7 @@ details.how .avoid{font-size:13px;color:var(--danger)}
 @keyframes rise{from{transform:translateY(12px);opacity:0}}
 .modal h3{font-size:30px;margin-bottom:16px}
 .modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
-.menu{position:fixed;right:16px;top:64px;z-index:40;min-width:240px;padding:6px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 40px -12px rgba(0,0,0,.7);animation:rise .18s var(--ease)}
+.menu{position:fixed;right:16px;top:calc(var(--head) + 4px);z-index:40;min-width:240px;padding:6px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 40px -12px rgba(0,0,0,.7);animation:rise .18s var(--ease)}
 .menu .who{padding:10px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .menu .who b{display:block;font-family:var(--display);font-size:20px;text-transform:uppercase}
 .menu .who small{color:var(--muted)}
@@ -420,7 +425,6 @@ footer{padding:40px 0 30px;color:var(--faint);font-size:12px;text-align:center}
   url(../img/bg.svg) center/cover no-repeat,var(--bg)}
 @media(max-width:720px){.ambient{background:linear-gradient(180deg,rgba(7,13,12,.6) 0%,rgba(7,13,12,.2) 45%,rgba(7,13,12,0) 70%),url(../img/bg.svg) 70% center/cover no-repeat,var(--bg)}}
 .card{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
-.topbar{background:rgba(7,13,12,.82)}
 .wizbar{background:rgba(7,13,12,.9)}
 @media(max-width:720px){.bottomnav{background:rgba(7,13,12,.92)}}
 .ring::before{background:var(--surface-solid)}
